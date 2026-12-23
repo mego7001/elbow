@@ -1,0 +1,6 @@
+{
+  "name": "DuctForge",
+  "description": "Bilingual (AR/EN) segmented elbow unfolding, multi-segment 3D routing, and CypCut-ready DXF (R12/R2000) fabrication workstation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
