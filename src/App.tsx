@@ -7,6 +7,7 @@ import { PresetsView } from './components/PresetsView';
 import { SimulationView } from './components/SimulationView';
 import { Viewport2D } from './components/Viewport2D';
 import { Viewport3D } from './components/Viewport3D';
+import { HelixFoldView } from './components/HelixFoldView';
 import { getTranslations } from './data/i18n';
 import { BUILTIN_PRESETS, DEFAULT_JOB_CONFIG, normalizeJobConfig } from './data/presets';
 import { solveElbowJob } from './engine/elbowSolver';
@@ -69,6 +70,7 @@ export default function App() {
   const [selectedGoreUid, setSelectedGoreUid] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [helixFoldOpen, setHelixFoldOpen] = useState(false);
 
   const t = useMemo(() => getTranslations(lang), [lang]);
 
@@ -226,7 +228,7 @@ export default function App() {
           ] as Array<[ActiveView, string]>).map(([id, label]) => (
             <button
               key={id}
-              onClick={() => setActiveView(id)}
+              onClick={() => { setHelixFoldOpen(false); setActiveView(id); }}
               className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === id
                   ? 'border-[#e59824] text-[#e6edf5]'
@@ -236,6 +238,10 @@ export default function App() {
               {label}
             </button>
           ))}
+          <button
+            onClick={() => setHelixFoldOpen(true)}
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${helixFoldOpen ? 'border-[#e59824] text-[#e6edf5]' : 'border-transparent text-[#8b9bb0] hover:text-[#e6edf5]'}`}
+          >HelixFold</button>
         </nav>
 
         {/* Zone 3: Single primary action */}
@@ -276,7 +282,7 @@ export default function App() {
 
       {/* Main Workstation Split Area (live side-by-side with 3D/2D viewports) */}
       <main className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-        {activeView !== 'presets' && inspectorOpen && (
+        {!helixFoldOpen && activeView !== 'presets' && inspectorOpen && (
           <div className="max-h-[45vh] lg:max-h-none lg:h-full overflow-hidden shrink-0 border-b lg:border-b-0 border-[#253040]">
             <ParameterInspector
               config={config}
@@ -289,7 +295,8 @@ export default function App() {
         )}
 
         <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
-          {activeView === '3d' && (
+          {helixFoldOpen && <HelixFoldView />}
+          {!helixFoldOpen && activeView === '3d' && (
             <Viewport3D
               config={config}
               result={result}
@@ -301,7 +308,7 @@ export default function App() {
             />
           )}
 
-          {activeView === '2d' && (
+          {!helixFoldOpen && activeView === '2d' && (
             <Viewport2D
               config={config}
               result={result}
@@ -316,7 +323,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'sim' && (
+          {!helixFoldOpen && activeView === 'sim' && (
             <SimulationView
               config={config}
               result={result}
@@ -327,7 +334,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'bom' && (
+          {!helixFoldOpen && activeView === 'bom' && (
             <BomAndChecksView
               config={config}
               result={result}
@@ -337,7 +344,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'presets' && (
+          {!helixFoldOpen && activeView === 'presets' && (
             <PresetsView
               activeConfig={config}
               presets={allPresets}
@@ -352,7 +359,7 @@ export default function App() {
       </main>
 
       {/* Export DXF / Python / JSON Modal */}
-      <ExportModal
+      {!helixFoldOpen && <ExportModal
         open={exportOpen}
         onClose={() => setExportOpen(false)}
         config={config}
@@ -362,7 +369,7 @@ export default function App() {
         selectedGoreUid={selectedGoreUid}
         onChangeVersion={handleChangeDxfVersion}
         onUpdateDxf={handleUpdateDxf}
-      />
+      />}
     </div>
   );
 }
