@@ -22,7 +22,7 @@ export function runHelixFoldTests(): { passed: number; names: string[] } {
   assert(result.estimatedHelixLengthMm > 0, 'helix length estimate'); names.push('helix length');
   const dxf = exportHelixFoldDxf(result);
   assert(dxf.includes('CUT') && dxf.includes('MARK') && dxf.endsWith('0\nEOF\n'), 'DXF layers and EOF'); names.push('DXF R12 structure');
-  const invalid = validateHelixFoldParams({ ...base, notchDepthMm: 40, centerBridgeMm: 10 });
+  const invalid = validateHelixFoldParams({ ...base, notchDepthMm: 41, centerBridgeMm: 10 });
   assert(invalid.some((e) => e.includes('consume more than the strip width')), 'reject overlapping opposed reliefs'); names.push('bridge-width validation');
   const mismatch = validateHelixFoldParams({ ...base, centerBridgeMm: 20 });
   assert(mismatch.some((e) => e.includes('must equal widthMm minus twice notchDepthMm')), 'reject inconsistent bridge geometry'); names.push('bridge consistency');
