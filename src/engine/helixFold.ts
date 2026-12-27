@@ -43,10 +43,6 @@ export interface HelixFoldResult {
 
 const EPS = 1e-6;
 
-function finitePositive(name: string, value: number): void {
-  if (!Number.isFinite(value) || value <= 0) throw new Error(`${name} must be a finite positive number`);
-}
-
 export function validateHelixFoldParams(p: HelixFoldParams): string[] {
   const errors: string[] = [];
   for (const [name, value] of Object.entries({
@@ -59,8 +55,9 @@ export function validateHelixFoldParams(p: HelixFoldParams): string[] {
   if (!Number.isFinite(p.riseMm) || p.riseMm < 0) errors.push('riseMm must be finite and non-negative');
   if (!Number.isFinite(p.centerBridgeMm) || p.centerBridgeMm < 0) errors.push('centerBridgeMm must be finite and non-negative');
   if (p.notchHalfOpeningMm * 2 >= p.notchPitchMm) errors.push('V-notch openings overlap: 2 × notchHalfOpeningMm must be smaller than notchPitchMm');
-  if (p.notchDepthMm * 2 + p.centerBridgeMm > p.widthMm + EPS) errors.push('Opposed V notches consume more than the strip width');
-  if (p.centerBridgeMm > p.widthMm) errors.push('centerBridgeMm cannot exceed widthMm');
+  if (p.notchDepthMm * 2 > p.widthMm + EPS) errors.push('Opposed V notches consume more than the strip width');
+  const geometricBridge = p.widthMm - 2 * p.notchDepthMm;
+  if (Math.abs(geometricBridge - p.centerBridgeMm) > 0.01) errors.push('centerBridgeMm must equal widthMm minus twice notchDepthMm');
   if (p.notchPitchMm > p.lengthMm) errors.push('notchPitchMm cannot exceed lengthMm');
   return errors;
 }
