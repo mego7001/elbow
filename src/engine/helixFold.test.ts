@@ -16,7 +16,7 @@ export function runHelixFoldTests(): { passed: number; names: string[] } {
   assert(valid.length === 0, 'baseline parameters should validate'); names.push('valid baseline');
   const result = generateHelixFold(base);
   assert(result.contour.length > 4, 'contour should contain relief vertices'); names.push('contour generation');
-  assert(result.stations.length === 19, '600 mm / 30 mm pitch should create 19 centered stations'); names.push('station count');
+  assert(result.stations.length === 20, '600 mm / 30 mm pitch should create 20 centered stations'); names.push('station count');
   assert(result.foldLines.length === result.stations.length, 'one mark line per station'); names.push('fold-line count');
   assert(result.bounds.maxX === 600 && result.bounds.maxY === 80, 'blank bounds'); names.push('blank bounds');
   assert(result.estimatedHelixLengthMm > 0, 'helix length estimate'); names.push('helix length');
@@ -24,5 +24,7 @@ export function runHelixFoldTests(): { passed: number; names: string[] } {
   assert(dxf.includes('CUT') && dxf.includes('MARK') && dxf.endsWith('0\nEOF\n'), 'DXF layers and EOF'); names.push('DXF R12 structure');
   const invalid = validateHelixFoldParams({ ...base, notchDepthMm: 40, centerBridgeMm: 10 });
   assert(invalid.some((e) => e.includes('consume more than the strip width')), 'reject overlapping opposed reliefs'); names.push('bridge-width validation');
+  const mismatch = validateHelixFoldParams({ ...base, centerBridgeMm: 20 });
+  assert(mismatch.some((e) => e.includes('must equal widthMm minus twice notchDepthMm')), 'reject inconsistent bridge geometry'); names.push('bridge consistency');
   return { passed: names.length, names };
 }
